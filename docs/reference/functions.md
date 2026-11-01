@@ -289,7 +289,6 @@ The history helpers live in `sh/atuin.sh`.
 | `hfail [query] [limit]`   | Find failed user commands in this workspace               |
 | `hlast [query]`           | Recall the last successful user command in this directory |
 | `hstats [period] [count]` | Show command usage stats                                  |
-| `hagents [query] [limit]` | Find commands recorded by agent hooks                     |
 
 ## Homebrew
 

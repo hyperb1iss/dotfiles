@@ -49,8 +49,7 @@ fi
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # History helpers (structured queries the TUI doesn't expose directly).
-# hfail and hlast see your own commands only, same contract as Ctrl-R;
-# hagents is the agent side.
+# hfail and hlast see your own commands only, same contract as Ctrl-R.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # Failed commands in this workspace, newest first. Optional query narrows it.
@@ -80,14 +79,6 @@ function hlast() {
 # Usage: hstats [period] [count]
 function hstats() {
   atuin stats "${1:-week}" --count "${2:-15}"
-}
-
-# What the agents have been running: every command recorded via atuin hooks.
-# Usage: hagents [query] [limit]
-function hagents() {
-  # shellcheck disable=SC2016 # '$all-agent' is an atuin author filter, not a shell variable
-  atuin search --filter-mode global --author '$all-agent' \
-    --limit "${2:-25}" --format '{exit}	{time}	{directory}	{command}' -- "${1:-}"
 }
 
 alias hwrapped='atuin wrapped'
