@@ -128,5 +128,6 @@ delivery = "terminal"
 [ui.toast.clipboard]
 enabled = false
 
+# Agent state changes stay visual (sidebar, toasts); no chimes.
 [ui.sound]
-enabled = true
+enabled = false
