@@ -88,20 +88,24 @@ def herdr(*args: str, timeout: float = 10) -> dict | None:
         return None
 
 
-def find_claude() -> str | None:
-    found = shutil.which("claude")
-    if found:
-        return found
-    home = Path.home()
-    for candidate in (
-        "/opt/homebrew/bin/claude",
-        "/usr/local/bin/claude",
-        home / ".local/bin/claude",
-        home / ".claude/local/claude",
-    ):
-        if os.access(candidate, os.X_OK):
-            return str(candidate)
-    return None
+USER_BIN_DIRS = ("~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "~/.claude/local")
+
+
+def widen_path() -> None:
+    """Put the user's tool directories back on PATH.
+
+    Herdr starts its macOS server in a per-user service context, and plugins
+    inherit launchd's PATH from it: /usr/bin:/bin:/usr/sbin:/sbin. Neither
+    claude nor the ai-pool launcher lives there, and the launcher looks up
+    claude on PATH itself, so the directories go in front as a login shell
+    would have them.
+    """
+    have = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d]
+    missing = [
+        d for d in (os.path.expanduser(p) for p in USER_BIN_DIRS)
+        if d not in have and os.path.isdir(d)
+    ]
+    os.environ["PATH"] = os.pathsep.join([*missing, *have])
 
 
 # --- naming -----------------------------------------------------------------
@@ -151,7 +155,7 @@ def ask_claude(material: str) -> str | None:
         launcher = [pool, "claude", "--bare"]
         env = dict(os.environ)
     else:
-        claude = find_claude()
+        claude = shutil.which("claude")
         if not claude:
             log("claude not found")
             return None
@@ -328,6 +332,7 @@ def on_rename() -> None:
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "event"
     try:
+        widen_path()
         on_rename() if mode == "rename" else on_event()
     except Exception as exc:  # noqa: BLE001 - never block herdr
         log(f"unexpected: {exc!r}")
