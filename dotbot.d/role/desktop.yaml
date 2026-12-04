@@ -72,6 +72,17 @@
           export PROTO_HOME="$HOME/.proto"
           export PATH="$PROTO_HOME/shims:$PROTO_HOME/bin:$PATH"
         fi
+        # Shims under $PROTO_HOME look for proto in $PROTO_HOME/bin, so a box
+        # whose proto lives elsewhere (devboxes ship /opt/proto) links it in;
+        # without the link every shim, npm and node included, fails.
+        proto_home="${PROTO_HOME:-$HOME/.proto}"
+        if command -v proto &> /dev/null && [ ! -e "$proto_home/bin/proto" ]; then
+          proto_dir=$(dirname "$(readlink -f "$(command -v proto)")")
+          mkdir -p "$proto_home/bin"
+          for bin in proto proto-shim; do
+            [ -x "$proto_dir/$bin" ] && ln -s "$proto_dir/$bin" "$proto_home/bin/$bin"
+          done
+        fi
         # Install node and npm via proto — versions are pinned by the
         # tracked proto/.prototools; running `proto pin` here would write
         # through the ~/.proto/.prototools symlink and dirty the repo
