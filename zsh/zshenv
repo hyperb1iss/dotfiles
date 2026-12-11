@@ -1,2 +1,16 @@
 # Headless sessions may start without the desktop's locale environment.
 export LANG="${LANG:-en_US.UTF-8}"
+
+# Claude Code and Codex hand `zsh -c` command strings written for bash. In
+# those shells only, the zsh behaviors that break bash habits act like bash:
+# an unmatched glob passes through as a literal word instead of aborting the
+# command (`grep --include=*.ts`), `==` stays a word instead of a command
+# lookup, unquoted expansions split on IFS, and interactive aliases
+# (ls=lsd, k=kubectl) stay out of agent commands. Loading zshrc under these
+# options leaves its functions, aliases and PATH unchanged, which matters
+# because Claude Code builds its shell snapshot from a `zsh -c -l` shell.
+# Interactive shells and scripts keep stock zsh; `zsh -f -c` opts out.
+if [[ -n ${ZSH_EXECUTION_STRING-} && ! -o interactive ]] &&
+  [[ -n ${CLAUDECODE-} || -n ${CODEX_THREAD_ID-} ]]; then
+  setopt NO_NOMATCH NO_EQUALS SH_WORD_SPLIT NO_ALIASES
+fi
