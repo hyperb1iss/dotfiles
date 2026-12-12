@@ -61,7 +61,11 @@ def main() -> int:
                 print(color("  Leaving it alone; fix it and re-run.", "yellow"))
                 return 1
 
-    if settings.get("statusLine") == STATUS_LINE:
+    status_line = STATUS_LINE
+    if (settings_path.parent / "statusline.local.sh").is_file():
+        status_line = {**STATUS_LINE, "command": "~/.claude/statusline.local.sh", "refreshInterval": 30}
+
+    if settings.get("statusLine") == status_line:
         print(color("Status line already configured", "cyan"))
         return 0
 
@@ -70,7 +74,7 @@ def main() -> int:
         shutil.copy2(settings_path, backup)
         print(color(f"Backed up to {backup}", "yellow"))
 
-    settings["statusLine"] = STATUS_LINE
+    settings["statusLine"] = status_line
     settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
 
     print(
