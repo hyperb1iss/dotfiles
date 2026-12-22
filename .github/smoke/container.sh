@@ -106,7 +106,7 @@ assert_shell_ok() {
   local label="$1"
   shift
   local out
-  if out=$("$@" < /dev/null 2>&1) && printf '%s\n' "${out}" | grep -q "smoke-shell-ok"; then
+  if out=$("$@" < /dev/null 2>&1) && grep -q "smoke-shell-ok" <<< "${out}"; then
     echo "  ✓ ${label}"
     return 0
   fi
