@@ -26,13 +26,13 @@ if is_macos; then
   _current_open_files="$(ulimit -Sn)"
   _hard_open_files="$(ulimit -Hn)"
 
-  if [[ "${_hard_open_files}" != "unlimited" &&
-    "${_hard_open_files}" -lt "${_desired_open_files}" ]]; then
+  if [[ "${_hard_open_files}" != "unlimited" ]] \
+    && [[ "${_hard_open_files}" -lt "${_desired_open_files}" ]]; then
     _desired_open_files="${_hard_open_files}"
   fi
 
-  if [[ "${_current_open_files}" != "unlimited" &&
-    "${_current_open_files}" -lt "${_desired_open_files}" ]]; then
+  if [[ "${_current_open_files}" != "unlimited" ]] \
+    && [[ "${_current_open_files}" -lt "${_desired_open_files}" ]]; then
     ulimit -Sn "${_desired_open_files}" 2> /dev/null || true
   fi
 
@@ -126,10 +126,10 @@ if [[ -d "$PROTO_HOME/tools/node" ]]; then
   _proto_node_cache="${_dotfiles_cache_dir}/proto-node-bin"
   mkdir -p "${_dotfiles_cache_dir}"
 
-  if [[ ! -s "${_proto_node_cache}" ||
-    "${PROTO_HOME}/shims/node" -nt "${_proto_node_cache}" ||
-    "${PROTO_HOME}/tools/node" -nt "${_proto_node_cache}" ||
-    "${PROTO_HOME}/.prototools" -nt "${_proto_node_cache}" ]]; then
+  if [[ ! -s "${_proto_node_cache}" ]] \
+    || [[ "${PROTO_HOME}/shims/node" -nt "${_proto_node_cache}" ]] \
+    || [[ "${PROTO_HOME}/tools/node" -nt "${_proto_node_cache}" ]] \
+    || [[ "${PROTO_HOME}/.prototools" -nt "${_proto_node_cache}" ]]; then
     _node_ver="$(proto bin node 2> /dev/null)"
     _node_ver="${_node_ver%/bin/node}"
     if [[ -d "${_node_ver}/bin" ]]; then
