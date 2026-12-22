@@ -18,6 +18,12 @@
       force: true
       path: ~/dev/dotfiles-private/ai/AGENTS.md
       if: "[ -f ~/dev/dotfiles-private/ai/AGENTS.md ]"
+    # Pi reads its own agent directory only. Guarded on that directory, so a
+    # machine without Pi does not grow one.
+    ~/.pi/agent/AGENTS.md:
+      force: true
+      path: ~/dev/dotfiles-private/ai/AGENTS.md
+      if: "[ -d ~/.pi/agent ] && [ -f ~/dev/dotfiles-private/ai/AGENTS.md ]"
 
 - shell:
     - command: |
